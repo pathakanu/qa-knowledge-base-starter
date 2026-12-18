@@ -7,6 +7,5 @@ knowledge-base/.pbi-cache/
 # Personal Claude Code settings.
 .claude/settings.local.json
 
-# Claude instructions file.
-/CLAUDE.md
+
 

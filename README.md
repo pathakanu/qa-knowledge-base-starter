@@ -1,10 +1,10 @@
 # QA Knowledge Base Starter (Azure DevOps + Claude Code)
 
-A starter repo for manual QA teams who work in **Azure DevOps**. It uses **Claude Code** to:
+A starter repo for Manual/Automation QA teams who work in **Azure DevOps**. It uses **Claude Code** to:
 
 - turn PBIs into a **feature knowledge base** kept in git: current behaviour, business rules, open questions and a
   short history per PBI;
-- **generate manual test cases** for each PBI as a private review page (a claude.ai artifact), which reviewers approve;
+- **generate test cases** for each PBI as a private review page (a claude.ai artifact), which reviewers approve;
 - **upload approved test cases** to Azure DevOps Test Plans and link them to the PBI;
 - **publish a wiki page** per feature to the Azure DevOps project wiki.
 
@@ -112,13 +112,13 @@ and gives autocomplete in VS Code.
 ```json
 {
   "$schema": "./qa-kb.config.schema.json",
-  "product": "Contoso Logistics shipment tracking app",
-  "repositoryName": "Contoso.ShipmentApp.QA",
+  "product": "Contoso Health patient ordering app",
+  "repositoryName": "Contoso.PatientApp.QA",
   "mainBranch": "main",
   "azureDevOps": {
     "organization": "contoso",
-    "project": "Shipment App",
-    "testPlan": "Shipment App - Features",
+    "project": "Patient App",
+    "testPlan": "Patient App - Features",
     "wikiRootPath": "/QA Knowledge Base"
   },
   "artifacts": {
@@ -156,14 +156,14 @@ does the FAQ feature do when the search is empty?". Claude follows the same rule
 | Skill | Use it to | Example | What it changes |
 |---|---|---|---|
 | `/setup-kb` | Fill in or check the config and the connection | `/setup-kb` | `qa-kb.config.json`, `.gitignore` |
-| `/ask-feature` | Ask about a feature | `/ask-feature what happens when a login fails?` | Nothing |
-| `/summarise` | Understand a PBI or Epic, optionally then run another skill | `/summarise 123 then process-pbi` | Nothing (the follow-up does) |
-| `/add-pbi` | Distil a PBI into the knowledge base | `/add-pbi 1234` | Feature README, CHANGELOG entry, glossary, feature index and map |
-| `/generate-test-cases` | Create or update the PBI's test case artifact | `/generate-test-cases 1234 only AC3` | The artifact (Pending) and the entry's `Test cases:` line |
-| `/process-pbi` | `add-pbi`, then `generate-test-cases` | `/process-pbi 1234` | Both |
-| `/upload-test-cases` | Upload an **Approved** artifact to Azure DevOps | `/upload-test-cases 1234` | ADO test cases (create or update), links, IDs written back |
-| `/resync-pbi` | Pull in new ADO comments and revisions, or wrap up a PBI | `/resync-pbi 1234 wrap up` | The CHANGELOG entry, then the wiki |
-| `/publish-wiki` | Regenerate a feature's wiki page | `/publish-wiki onboarding` | The wiki page, and the README's wiki rows |
+| `/ask-feature` | Ask about a feature | `/ask-feature what happens when a contact is removed?` | Nothing |
+| `/summarise` | Understand a PBI or Epic, optionally then run another skill | `/summarise 98000 then process-pbi` | Nothing (the follow-up does) |
+| `/add-pbi` | Distil a PBI into the knowledge base | `/add-pbi 102403` | Feature README, CHANGELOG entry, glossary, feature index and map |
+| `/generate-test-cases` | Create or update the PBI's test case artifact | `/generate-test-cases 102403 only AC3` | The artifact (Pending) and the entry's `Test cases:` line |
+| `/process-pbi` | `add-pbi`, then `generate-test-cases` | `/process-pbi 102403` | Both |
+| `/upload-test-cases` | Upload an **Approved** artifact to Azure DevOps | `/upload-test-cases 102403` | ADO test cases (create or update), links, IDs written back |
+| `/resync-pbi` | Pull in new ADO comments and revisions, or wrap up a PBI | `/resync-pbi 102403 wrap up` | The CHANGELOG entry, then the wiki |
+| `/publish-wiki` | Regenerate a feature's wiki page | `/publish-wiki authorised-contacts` | The wiki page, and the README's wiki rows |
 
 Tips:
 - **One chat per task.** Start a new chat (`/clear`) for each PBI or question, because long chats carry every file read
@@ -179,29 +179,29 @@ Tips:
 
 **A new PBI is ready for QA**
 ```text
-git switch -c kb/pbi-1234-login
-/process-pbi 1234            # knowledge + test case artifact (Pending)
+git switch -c kb/pbi-102403-contact-removal
+/process-pbi 102403            # knowledge + test case artifact (Pending)
 → move the artifact to the team folder, share it with reviewers (Contributor access)
-→ raise a PR: [KB] PBI 1234 – <title>
+→ raise a PR: [KB] PBI 102403 – <title>
 ```
 
 **Reviewers approved the test cases**
 ```text
-git switch -c kb/tc-ids-pbi-1234
-/upload-test-cases 1234      # shows every payload, uploads only after your "yes"
+git switch -c kb/tc-ids-pbi-102403
+/upload-test-cases 102403      # shows every payload, uploads only after your "yes"
 → PR with the updated CHANGELOG line
 ```
 
 **PO answered questions in ADO / QA finished the PBI**
 ```text
-/resync-pbi 1234             # new comments → CHANGELOG, then the wiki
-/resync-pbi 1234 wrap up     # mark QA wrapped up
-/resync-pbi --stale onboarding   # check every wrapped-up PBI of a feature
+/resync-pbi 102403             # new comments → CHANGELOG, then the wiki
+/resync-pbi 102403 wrap up     # mark QA wrapped up
+/resync-pbi --stale authorised-contacts   # check every wrapped-up PBI of a feature
 ```
 
 **Planning an Epic**
 ```text
-/summarise Epic 123          # hierarchy, per-PBI summary, impacted features, open questions
+/summarise Epic 98000          # hierarchy, per-PBI summary, impacted features, open questions
 ```
 
 ## Test case review and approval
