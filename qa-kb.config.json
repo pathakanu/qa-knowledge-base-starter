@@ -1,0 +1,16 @@
+{
+  "$schema": "./qa-kb.config.schema.json",
+  "product": "Contoso Logistics shipment tracking app",
+  "repositoryName": "Contoso.ShipmentApp.QA",
+  "mainBranch": "main",
+  "azureDevOps": {
+    "organization": "contoso",
+    "project": "Shipment App",
+    "testPlan": "Shipment App - Features",
+    "wikiRootPath": "/QA Knowledge Base"
+  },
+  "artifacts": {
+    "folderId": "00000000-0000-4000-8000-000000000000",
+    "defaultRequiredApprovals": 1
+  }
+}

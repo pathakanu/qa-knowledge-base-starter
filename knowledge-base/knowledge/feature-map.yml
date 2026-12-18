@@ -1,0 +1,11 @@
+# Feature dependency and impact map.
+# depends_on: features whose data/behaviour this feature relies on
+# impacts:    features whose behaviour changes when this feature changes
+# Features listed here without a folder yet are placeholders to be documented later.
+#
+# Example block (kebab-case folder names):
+# my-feature:
+#   depends_on:
+#     - other-feature
+#   impacts:
+#     - downstream-feature

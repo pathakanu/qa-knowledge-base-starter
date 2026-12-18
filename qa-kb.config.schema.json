@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QA knowledge base config",
+  "description": "Team settings for the QA knowledge base skills. Lives at qa-kb.config.json in the repo root and is committed. No secrets here: the Azure DevOps token goes in .env.",
+  "type": "object",
+  "required": ["product", "repositoryName", "mainBranch", "azureDevOps", "artifacts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "product": { "type": "string", "minLength": 1, "description": "What the knowledge base describes, e.g. the product or app name." },
+    "repositoryName": { "type": "string", "minLength": 1, "description": "This repo's name, shown in the 'generated from' line of each wiki page." },
+    "mainBranch": { "type": "string", "minLength": 1, "description": "The skills refuse to edit files on this branch." },
+    "azureDevOps": {
+      "type": "object",
+      "required": ["organization", "project", "testPlan", "wikiRootPath"],
+      "additionalProperties": false,
+      "properties": {
+        "organization": { "type": "string", "minLength": 1, "description": "Organisation name from https://dev.azure.com/<organization>. AZURE_DEVOPS_ORG overrides it." },
+        "project": { "type": "string", "minLength": 1, "description": "Project holding the PBIs, test plans and wiki." },
+        "testPlan": { "type": "string", "minLength": 1, "description": "Default test plan for /upload-test-cases." },
+        "wikiRootPath": { "type": "string", "pattern": "^/", "description": "Parent wiki page of the generated feature pages, e.g. /QA Knowledge Base." }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["folderId", "defaultRequiredApprovals"],
+      "additionalProperties": false,
+      "properties": {
+        "folderId": { "type": "string", "description": "ID of the claude.ai artifact folder reviewers find test case artifacts in." },
+        "defaultRequiredApprovals": { "type": "integer", "minimum": 1, "description": "How many reviewer approvals a new test case artifact needs before upload." }
+      }
+    }
+  }
+}

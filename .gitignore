@@ -1,0 +1,12 @@
+.DS_Store
+# Secrets: the Azure DevOps token lives here, never commit it.
+.env
+.env.local
+# Local PBI cache written by the skills: PBI text is never committed.
+knowledge-base/.pbi-cache/
+# Personal Claude Code settings.
+.claude/settings.local.json
+
+# Claude instructions file.
+/CLAUDE.md
+

@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBI_ID : Test cases</title>
+<meta name="claude:search" content="Manual test cases for one Azure DevOps PBI, shown as expandable cards with numbered steps and expected results. Reviewers read them and each approves the revision; the page lists every approval, and enough approvals allow the upload to Azure DevOps. Also called a test case review sheet or test plan.">
+<!--
+  Template for one PBI's manual test cases (see .claude/rules/test-cases.md). Claude fills the JSON in #data and
+  publishes it as a private artifact titled "<PBI ID> : Test cases — <PBI title>". Bump "revision" on every content
+  edit. "requiredApprovals" (default 1) is how many reviewers must approve a revision. Approvals and the Azure DevOps
+  IDs live in the artifact's db, not in this file:
+    approvals/<user id> = {by, revision, at}                  (each reviewer writes only their own, from this page)
+    ado/ids             = {ids: {"TC-XX-001": 123456}, revision, at}   (Claude writes it after an upload)
+  An approval counts only for the revision it was given to: any later content edit makes the page Pending again.
+-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171a);--fg:light-dark(#1b1f24,#e7e9ec);--mut:light-dark(#5d6773,#9aa4af);--line:light-dark(#d9dee4,#343a42);--card:light-dark(#f6f7f9,#1e2126);--warn:light-dark(#9a5b00,#e6a94a);--ok:light-dark(#1d6b3a,#6cc58c);--okbg:light-dark(#e6f4ea,#173222);--pbg:light-dark(#fff4e0,#33270f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:24px 16px;overflow-x:clip}
+h1{font-size:22px;margin:0;text-wrap:balance}h2{font-size:17px;margin-top:32px}h3{font-size:14px;margin:12px 0 4px}
+.meta,.tags{color:var(--mut);font-size:13px}b.w{color:var(--warn)}code{overflow-wrap:anywhere}
+#rv{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:16px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--pbg)}
+#rv.ok{background:var(--okbg)}#rv strong{font-size:16px}#rv.ok strong{color:var(--ok)}#rv:not(.ok) strong{color:var(--warn)}#rv .meta{flex:1 1 260px}#apl{flex:1 1 100%}#apl table{background:var(--bg)}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 14px;background:var(--card)}summary{cursor:pointer;padding:10px 0}
+.id{font-weight:600;margin-right:8px;white-space:nowrap}.tags{display:block}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}td:first-child{width:2.5em}
+select,button{font:inherit;padding:8px 12px;margin:0 6px 6px 0;min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button.pri{background:var(--ok);color:#fff;border-color:var(--ok)}button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}}
+</style></head><body>
+<h1 id="h"></h1>
+<p class="meta" id="sub"></p>
+<section id="rv" aria-live="polite"><strong id="st">Pending</strong><span class="meta" id="stm">Loading the review status…</span><span id="act"></span><div id="apl"></div></section>
+<div><select id="fp" aria-label="Priority"><option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select><select id="ft" aria-label="Type"><option value="">All types</option></select><select id="fc" aria-label="Clarification"><option value="">All test cases</option><option value="y">Needs clarification</option><option value="n">Clear</option></select><button id="all" type="button">Expand or collapse all</button></div>
+<div id="list"></div>
+<h2 id="oqh">Open questions</h2><div class="scroll" id="oq"></div>
+<script type="application/json" id="data">{"pbi":"PBI_ID","pbiTitle":"PBI title","feature":"Feature name","revision":1,"requiredApprovals":1,"updated":"YYYY-MM-DD","note":"","testCases":[{"id":"TC-CODE-001","title":"Test case title","pbi":"PBI_ID","ac":["AC1"],"priority":"High","type":"Functional","platform":"TBC","smoke":"TBC","clarify":[],"objective":"What this test case verifies.","preconditions":[],"steps":[{"action":"Step action.","expected":"Observable expected result."}],"expected":"","notes":""}],"openQuestions":[{"id":"OQ-01","text":"Question.","status":"Open"}]}</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),REV=D.revision,$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+const NEED=Math.max(1,D.requiredApprovals|0);
+let ado={},apps=[],names={},db=null,user=null,me=null,arm=false;
+const tcs=D.testCases,nClar=tcs.filter(t=>t.clarify&&t.clarify.length).length;
+$('h').textContent='PBI '+D.pbi+': '+D.pbiTitle;
+$('sub').textContent=[D.feature,tcs.length+' test cases',nClar+' need clarification','revision '+REV+' of '+D.updated,D.note].filter(Boolean).join(' · ');
+[...new Set(tcs.map(t=>t.type))].forEach(t=>{const o=document.createElement('option');o.textContent=t;$('ft').append(o)});
+function card(t){
+  const c=t.clarify&&t.clarify.length,a=ado[t.id];
+  const pre=t.preconditions&&t.preconditions.length?'<ul>'+t.preconditions.map(p=>'<li>'+md(p)+'</li>').join('')+'</ul>':'<p>Not required.</p>';
+  const rows=t.steps.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+md(s.action)+'</td><td>'+md(s.expected)+'</td></tr>').join('');
+  return '<details data-p="'+esc(t.priority)+'" data-t="'+esc(t.type)+'" data-c="'+(c?'y':'n')+'"><summary><span class="id">'+esc(t.id)+'</span><span>'+esc(t.pbi)+': '+md(t.title)+'</span><span class="tags">'+esc((t.ac||[]).join(', '))+' · '+esc(t.priority)+' · '+esc(t.type)+(c?' · <b class="w">Needs clarification ('+esc(t.clarify.join(', '))+')</b>':'')+'</span></summary>'
+   +'<p class="meta">PBI '+esc(t.pbi)+' · Azure DevOps test case '+(a?esc(a):'not uploaded')+' · Platform '+esc(Array.isArray(t.platform)?t.platform.join(', '):t.platform)+' · Smoke '+esc(t.smoke)+'</p>'
+   +'<p>'+md(t.objective)+'</p><h3>Preconditions</h3>'+pre
+   +'<h3>Steps and expected results</h3><div class="scroll"><table><thead><tr><th>#</th><th>Step</th><th>Expected result</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+   +(t.expected?'<h3>Expected result</h3><p>'+md(t.expected)+'</p>':'')+(t.notes?'<p class="meta">'+md(t.notes)+'</p>':'')+'</details>';
+}
+function renderList(){const open=new Set([...document.querySelectorAll('details[open] .id')].map(e=>e.textContent));$('list').innerHTML=tcs.map(card).join('');document.querySelectorAll('details').forEach(d=>{if(open.has(d.querySelector('.id').textContent))d.open=true});filter()}
+function filter(){const p=$('fp').value,t=$('ft').value,c=$('fc').value;document.querySelectorAll('details').forEach(x=>x.hidden=!!(p&&x.dataset.p!==p)||!!(t&&x.dataset.t!==t)||!!(c&&x.dataset.c!==c))}
+$('fp').onchange=$('ft').onchange=$('fc').onchange=filter;
+$('all').onclick=()=>{const d=[...document.querySelectorAll('details')],o=d.some(x=>!x.open);d.forEach(x=>x.open=o)};
+const oq=D.openQuestions||[];
+if(oq.length)$('oq').innerHTML='<table><thead><tr><th>ID</th><th>Question</th><th>Status</th></tr></thead><tbody>'+oq.map(q=>'<tr><td>'+esc(q.id)+'</td><td>'+md(q.text)+'</td><td>'+esc(q.status)+'</td></tr>').join('')+'</tbody></table>';else $('oqh').hidden=true;
+const cur=()=>apps.filter(a=>a.revision===REV),approved=()=>cur().length>=NEED;
+async function loadNames(){const miss=apps.map(a=>a.by).filter(i=>i&&!(i in names));if(!miss.length||!user)return;try{const ps=await user.profiles(miss);miss.forEach(i=>names[i]=(ps[i]&&ps[i].name)||'A reviewer')}catch(e){miss.forEach(i=>names[i]='A reviewer')}}
+function renderApprovals(){
+  if(!apps.length){$('apl').innerHTML=db?'<p class="meta">No approvals yet.</p>':'';return}
+  const rows=[...apps].sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(a=>'<tr><td>'+esc(names[a.by]||'A reviewer')+(a.by===me?' (you)':'')+'</td><td>'+esc(a.revision)+'</td><td>'+esc(String(a.at||'').slice(0,10))+'</td><td>'+(a.revision===REV?'Counts':'Outdated: test cases changed since')+'</td></tr>').join('');
+  $('apl').innerHTML='<div class="scroll"><table><thead><tr><th>Reviewer</th><th>Revision</th><th>Approved on</th><th>For revision '+REV+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+async function renderStatus(){
+  const ok=approved(),n=cur().length;$('rv').className=ok?'ok':'';$('st').textContent=(ok?'Approved':'Pending')+' · '+n+' of '+NEED+' approvals';
+  const nAdo=Object.keys(ado).length,up=nAdo?' '+nAdo+' of '+tcs.length+' test cases are in Azure DevOps.':' Not uploaded to Azure DevOps yet.';
+  const old=apps.length-n;
+  let m;
+  if(!db)m='Review status unavailable: sign in to claude.ai to see and set it. Treat as Pending.';
+  else if(ok)m='Revision '+REV+' has '+n+' approval'+(n===1?'':'s')+' ('+NEED+' required). It can be uploaded to Azure DevOps.'+up;
+  else m='Revision '+REV+' needs '+(NEED-n)+' more approval'+(NEED-n===1?'':'s')+'. Upload to Azure DevOps is blocked until '+NEED+' reviewer'+(NEED===1?'':'s')+' approve.'+(old?' '+old+' earlier approval'+(old===1?' is':'s are')+' for an older revision.':'')+up;
+  $('stm').textContent=m;
+  await loadNames();renderApprovals();
+  let can=false;if(db&&user&&me){try{can=(await user.can('data.write'))!==false}catch(e){can=false}}
+  const mine=apps.find(a=>a.by===me&&a.revision===REV);
+  $('act').innerHTML=!can?'':mine?'<button type="button" id="wb">Withdraw my approval</button>':'<button type="button" class="pri" id="ab">'+(arm?'Confirm approval of revision '+REV:'Approve revision '+REV)+'</button>';
+  if($('ab'))$('ab').onclick=()=>{if(!arm){arm=true;renderStatus();return}arm=false;save(true)};
+  if($('wb'))$('wb').onclick=()=>save(false);
+}
+async function save(approve){
+  try{const d=db.doc('approvals/'+me);if(approve)await d.set({by:me,revision:REV,at:new Date().toISOString()});else await d.delete()}
+  catch(e){$('stm').textContent='Could not save your approval: you need Contributor access to this artifact.'}
+}
+renderList();renderStatus();
+(async()=>{
+  try{user=await claude.use('user')}catch(e){user=null}
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(user){try{me=await user.id()}catch(e){me=null}}
+  if(!db){renderStatus();return}
+  const t=setTimeout(()=>{$('stm').textContent='The review status did not load. Reload the page. Treat as Pending.'},10000);
+  db.collection('approvals').onSnapshot(s=>{clearTimeout(t);apps=s.docs.map(d=>{const x=d.data();return{by:x.by||d.id,revision:x.revision,at:x.at}});renderStatus()},()=>{clearTimeout(t);renderStatus()});
+  db.doc('ado/ids').onSnapshot(s=>{ado=s.exists&&s.data().ids?s.data().ids:{};renderList();renderStatus()},()=>{});
+})();
+}</script></body></html>

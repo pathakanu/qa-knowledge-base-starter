@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "azure-devops": {
+      "type": "stdio",
+      "command": "sh",
+      "args": ["knowledge-base/scripts/ado-mcp.sh"]
+    }
+  }
+}
