@@ -67,12 +67,12 @@ it stays small and readable as the product grows.
 ## Set up your team's repo (once)
 One person does this for the team.
 
-1. **Create the repo from this starter.** In Azure DevOps, create an empty repo (for example `MyApp.QA.KnowledgeBase`).
+1. **Create the repo from this starter.** In Azure DevOps, create an empty repo (for example `<repo-name>`).
    Then push this starter to it:
    ```sh
-   git clone <this starter's URL> MyApp.QA.KnowledgeBase
-   cd MyApp.QA.KnowledgeBase
-   git remote set-url origin https://dev.azure.com/<org>/<project>/_git/MyApp.QA.KnowledgeBase
+   git clone <starter-repo-url> <repo-name>
+   cd <repo-name>
+   git remote set-url origin https://dev.azure.com/<ado-org>/<ado-project>/_git/<repo-name>
    git push -u origin main
    ```
    *Adding it to an existing repo instead?* Copy `.claude/`, `knowledge-base/`, `.azuredevops/`, `.mcp.json`,
@@ -91,7 +91,7 @@ One person does this for the team.
 2. Create your token file:
    ```sh
    cp .env.example .env
-   # then edit .env: AZURE_DEVOPS_PAT=<your PAT>
+   # then edit .env: AZURE_DEVOPS_PAT=<your-pat>
    ```
    `.env` is gitignored. Never commit it, paste it into chat or put the token in `qa-kb.config.json`.
 3. Start Claude Code **in the repo root**:
@@ -112,17 +112,17 @@ and gives autocomplete in VS Code.
 ```json
 {
   "$schema": "./qa-kb.config.schema.json",
-  "product": "Contoso Health patient ordering app",
-  "repositoryName": "Contoso.PatientApp.QA",
+  "product": "<product name>",
+  "repositoryName": "<repo-name>",
   "mainBranch": "main",
   "azureDevOps": {
-    "organization": "contoso",
-    "project": "Patient App",
-    "testPlan": "Patient App - Features",
+    "organization": "<ado-org>",
+    "project": "<ado-project>",
+    "testPlan": "<test-plan-name>",
     "wikiRootPath": "/QA Knowledge Base"
   },
   "artifacts": {
-    "folderId": "00000000-0000-4000-8000-000000000000",
+    "folderId": "<artifact-folder-id>",
     "defaultRequiredApprovals": 1
   }
 }
@@ -133,14 +133,15 @@ and gives autocomplete in VS Code.
 | `product` | What the knowledge base describes |
 | `repositoryName` | The "generated from" line on every wiki page |
 | `mainBranch` | Skills refuse to edit files on this branch: work on `kb/...` branches |
-| `azureDevOps.organization` | The MCP server (`https://dev.azure.com/<organization>`) and work item links |
+| `azureDevOps.organization` | The MCP server (`https://dev.azure.com/<ado-org>`) and work item links |
 | `azureDevOps.project` | Where PBIs, test cases and the wiki live |
 | `azureDevOps.testPlan` | Default test plan for `/upload-test-cases` |
 | `azureDevOps.wikiRootPath` | Parent wiki page of the generated feature pages |
 | `artifacts.folderId` | The claude.ai folder reviewers find test case artifacts in |
 | `artifacts.defaultRequiredApprovals` | Reviewer approvals a new test case artifact needs before upload |
 
-The skills refuse to run while the config still has the sample values (`contoso`, a folder ID of zeros).
+Replace every `<...>` placeholder with your team's value. The shipped `qa-kb.config.json` holds sample values
+(`contoso`, a folder ID of zeros), and the skills refuse to run until they are replaced.
 
 Environment variables (in `.env` or your shell; never committed):
 
@@ -151,24 +152,24 @@ Environment variables (in `.env` or your shell; never committed):
 
 ## Using it in Claude Code
 Type a skill as a slash command in the Claude Code prompt. You can also just ask in plain English, for example "what
-does the FAQ feature do when the search is empty?". Claude follows the same rules.
+does `<feature>` do when `<condition>`?". Claude follows the same rules.
 
 | Skill | Use it to | Example | What it changes |
 |---|---|---|---|
 | `/setup-kb` | Fill in or check the config and the connection | `/setup-kb` | `qa-kb.config.json`, `.gitignore` |
-| `/ask-feature` | Ask about a feature | `/ask-feature what happens when a contact is removed?` | Nothing |
-| `/summarise` | Understand a PBI or Epic, optionally then run another skill | `/summarise 98000 then process-pbi` | Nothing (the follow-up does) |
-| `/add-pbi` | Distil a PBI into the knowledge base | `/add-pbi 102403` | Feature README, CHANGELOG entry, glossary, feature index and map |
-| `/generate-test-cases` | Create or update the PBI's test case artifact | `/generate-test-cases 102403 only AC3` | The artifact (Pending) and the entry's `Test cases:` line |
-| `/process-pbi` | `add-pbi`, then `generate-test-cases` | `/process-pbi 102403` | Both |
-| `/upload-test-cases` | Upload an **Approved** artifact to Azure DevOps | `/upload-test-cases 102403` | ADO test cases (create or update), links, IDs written back |
-| `/resync-pbi` | Pull in new ADO comments and revisions, or wrap up a PBI | `/resync-pbi 102403 wrap up` | The CHANGELOG entry, then the wiki |
-| `/publish-wiki` | Regenerate a feature's wiki page | `/publish-wiki authorised-contacts` | The wiki page, and the README's wiki rows |
+| `/ask-feature` | Ask about a feature | `/ask-feature <question>` | Nothing |
+| `/summarise` | Understand a PBI or Epic, optionally then run another skill | `/summarise <epic-id> then process-pbi` | Nothing (the follow-up does) |
+| `/add-pbi` | Distil a PBI into the knowledge base | `/add-pbi <pbi-id>` | Feature README, CHANGELOG entry, glossary, feature index and map |
+| `/generate-test-cases` | Create or update the PBI's test case artifact | `/generate-test-cases <pbi-id> only AC<n>` | The artifact (Pending) and the entry's `Test cases:` line |
+| `/process-pbi` | `add-pbi`, then `generate-test-cases` | `/process-pbi <pbi-id>` | Both |
+| `/upload-test-cases` | Upload an **Approved** artifact to Azure DevOps | `/upload-test-cases <pbi-id>` | ADO test cases (create or update), links, IDs written back |
+| `/resync-pbi` | Pull in new ADO comments and revisions, or wrap up a PBI | `/resync-pbi <pbi-id> wrap up` | The CHANGELOG entry, then the wiki |
+| `/publish-wiki` | Regenerate a feature's wiki page | `/publish-wiki <feature>` | The wiki page, and the README's wiki rows |
 
 Tips:
 - **One chat per task.** Start a new chat (`/clear`) for each PBI or question, because long chats carry every file read
   with them.
-- **Be specific.** Name the feature, PBI, BR or AC when you know it ("What is BR-FAQ-04?").
+- **Be specific.** Name the feature, PBI, BR or AC when you know it ("What is BR-<CODE>-nn?").
 - **Allow write tools once.** When Claude Code asks to allow an Azure DevOps tool that changes something (create or
   update a test case, link work items, edit a wiki page), read it and choose **allow once**, never "always allow".
   Read-only tools can be allowed for the session.
@@ -179,52 +180,52 @@ Tips:
 
 **A new PBI is ready for QA**
 ```text
-git switch -c kb/pbi-102403-contact-removal
-/process-pbi 102403            # knowledge + test case artifact (Pending)
+git switch -c kb/pbi-<pbi-id>-<short-desc>
+/process-pbi <pbi-id>          # knowledge + test case artifact (Pending)
 → move the artifact to the team folder, share it with reviewers (Contributor access)
-→ raise a PR: [KB] PBI 102403 – <title>
+→ raise a PR: [KB] PBI <pbi-id> – <title>
 ```
 
 **Reviewers approved the test cases**
 ```text
-git switch -c kb/tc-ids-pbi-102403
-/upload-test-cases 102403      # shows every payload, uploads only after your "yes"
+git switch -c kb/tc-ids-pbi-<pbi-id>
+/upload-test-cases <pbi-id>    # shows every payload, uploads only after your "yes"
 → PR with the updated CHANGELOG line
 ```
 
 **PO answered questions in ADO / QA finished the PBI**
 ```text
-/resync-pbi 102403             # new comments → CHANGELOG, then the wiki
-/resync-pbi 102403 wrap up     # mark QA wrapped up
-/resync-pbi --stale authorised-contacts   # check every wrapped-up PBI of a feature
+/resync-pbi <pbi-id>           # new comments → CHANGELOG, then the wiki
+/resync-pbi <pbi-id> wrap up   # mark QA wrapped up
+/resync-pbi --stale <feature>  # check every wrapped-up PBI of a feature
 ```
 
 **Planning an Epic**
 ```text
-/summarise Epic 98000          # hierarchy, per-PBI summary, impacted features, open questions
+/summarise Epic <epic-id>      # hierarchy, per-PBI summary, impacted features, open questions
 ```
 
 ## Test case review and approval
-1. `/generate-test-cases <id>` publishes the artifact **private** with status **Pending**, needing
+1. `/generate-test-cases <pbi-id>` publishes the artifact **private** with status **Pending**, needing
    `requiredApprovals` approvals (from `artifacts.defaultRequiredApprovals`).
 2. You move it to the team's artifact folder and share it with the reviewers, with **Contributor** access so they can
    approve.
 3. Each reviewer reads it, comments on specific test cases if needed, and selects **Approve revision n** on the page.
    The page lists every approval: who, which revision, and when.
-4. Any later edit (for example `/generate-test-cases <id>` applying review comments) creates a new revision. Earlier
+4. Any later edit (for example `/generate-test-cases <pbi-id>` applying review comments) creates a new revision. Earlier
    approvals then show as outdated, and the new revision needs approving again.
-5. `/upload-test-cases <id>` refuses any revision that does not have enough approvals.
+5. `/upload-test-cases <pbi-id>` refuses any revision that does not have enough approvals.
 
 Claude can **never** approve. A hook (`.claude/hooks/block-artifact-approval.sh`) blocks any attempt.
 
 ## Conventions
-- **Branches:** `kb/pbi-<id>-<short-desc>`, `kb/tc-pbi-<id>` (test cases), `kb/tc-ids-pbi-<id>` (ADO IDs),
-  `kb/resync-pbi-<id>`.
-- **Commits:** `docs(kb): …`. **PR title:** `[KB] PBI <id> – <title>`. PR template:
+- **Branches:** `kb/pbi-<pbi-id>-<short-desc>`, `kb/tc-pbi-<pbi-id>` (test cases), `kb/tc-ids-pbi-<pbi-id>` (ADO IDs),
+  `kb/resync-pbi-<pbi-id>`.
+- **Commits:** `docs(kb): …`. **PR title:** `[KB] PBI <pbi-id> – <title>`. PR template:
   `.azuredevops/pull_request_template/kb-pbi.md`.
 - **IDs (never reused or renumbered):** business rule `BR-<CODE>-nn`, open question `OQ-nn` (per feature), test case
   `TC-<CODE>-<NNN>`. `<CODE>` is a 2–4 letter feature code chosen when the feature is created.
-- **ADO test case title:** `<PBI ID>: <title>`. **Tags:** `Manual`, the platforms (`Web UI`, `Mobile`), and `Smoke`
+- **ADO test case title:** `<pbi-id>: <title>`. **Tags:** `Manual`, the platforms (`Web UI`, `Mobile`), and `Smoke`
   when it is a smoke test.
 - Always raise a Pull Request for generated changes: a person reviews AI output before it reaches `main`.
 
@@ -305,7 +306,7 @@ Change these through a Pull Request like any other file, and run the size check.
 | A skill stops with "still the sample values" | Fill in `qa-kb.config.json` or run `/setup-kb` |
 | 401 / 403 from Azure DevOps | The PAT expired or lacks Work Items, Test Management or Wiki (Read & write) |
 | `npx` not found | Install Node.js 18+ and restart your terminal and Claude Code |
-| The skill refuses to edit on `main` | `git switch -c kb/pbi-<id>-<desc>` and run it again |
+| The skill refuses to edit on `main` | `git switch -c kb/pbi-<pbi-id>-<short-desc>` and run it again |
 | `/upload-test-cases` says "Upload blocked" | The current revision does not have enough reviewer approvals on the artifact page |
 | Suites not found on upload | Create the Feature static suite and the PBI requirement-based suite (see `ado-test-plan-structure.md`) |
 | Slash commands don't appear | Start Claude Code from the repo root, which contains `.claude/skills/` |
